@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart' hide Category, Summary;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../ui.dart';
+
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
 
@@ -79,7 +81,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 children: [
                   Icon(Icons.savings_outlined, size: 56, color: theme.colorScheme.primary),
                   const SizedBox(height: 12),
-                  Text('Накопичення', textAlign: TextAlign.center, style: theme.textTheme.headlineMedium),
+                  Text('Накопичення', textAlign: TextAlign.center, style: serif(34, color: context.fg)),
                   const SizedBox(height: 4),
                   Text(
                     'Твої гроші на всіх пристроях',

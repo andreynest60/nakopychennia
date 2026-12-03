@@ -2,7 +2,9 @@ import 'package:flutter/material.dart' hide Category, Summary;
 
 import '../format.dart';
 import '../models.dart';
+import '../calc.dart';
 import '../state.dart';
+import '../ui.dart';
 
 Future<void> openCategoryForm(BuildContext context, AppState state, {Category? existing}) {
   return showDialog(
@@ -17,21 +19,20 @@ class CategoriesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final s = state.summary;
     if (state.categories.isEmpty) {
-      return ListView(
-        padding: const EdgeInsets.all(24),
+      return PageBody(
         children: [
-          const SizedBox(height: 60),
-          Text('Категорій ще немає', textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8),
-          const Text(
+          const SizedBox(height: 70),
+          Text('Категорій ще немає', textAlign: TextAlign.center, style: serif(24, color: context.fg)),
+          const SizedBox(height: 10),
+          Text(
             'Категорії — це твої «конверти»: подушка безпеки, гроші на машину, на відпустку. '
-            'Для кожної можна задати ціль.',
+            'Для кожної можна задати ціль і стежити за прогресом.',
             textAlign: TextAlign.center,
+            style: TextStyle(color: context.muted, height: 1.45),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 22),
           Center(
             child: OutlinedButton(
               onPressed: state.loading
@@ -53,49 +54,104 @@ class CategoriesScreen extends StatelessWidget {
         ],
       );
     }
-    return ListView(
-      padding: const EdgeInsets.only(bottom: 96, top: 8),
+    return PageBody(
       children: [
-        for (final c in state.categories) ...[
-          Builder(builder: (context) {
-            final slice = s.byCategory.where((x) => x.key == c.id);
-            final uah = slice.isEmpty ? 0.0 : slice.first.uah;
-            final count = state.positions.where((p) => p.categoryId == c.id).length;
-            double? goalUah;
-            if (c.goalAmount != null) {
-              goalUah = c.goalCurrency == 'UAH' ? c.goalAmount : state.rates?.toUah(c.goalAmount!, c.goalCurrency);
-            }
-            final progress = goalUah == null || goalUah <= 0 ? null : (uah / goalUah).clamp(0.0, 1.0);
-            return ListTile(
-              leading: CircleAvatar(backgroundColor: colorFromHex(c.color), radius: 10),
-              title: Text(c.name),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('$count поз. · ${fmtUah(uah)}'),
-                  if (progress != null) ...[
-                    const SizedBox(height: 6),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: progress,
-                        minHeight: 6,
-                        color: colorFromHex(c.color),
-                        backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text('Ціль ${fmtMoney(c.goalAmount, c.goalCurrency)} · ${fmtPct(progress * 100)}'),
+        const SizedBox(height: 4),
+        Text('Категорії', style: serif(28, color: context.fg)),
+        const SizedBox(height: 4),
+        Text('Натисни на категорію, щоб змінити назву, колір чи ціль.', style: TextStyle(fontSize: 13, color: context.muted)),
+        const SizedBox(height: 14),
+        LayoutBuilder(builder: (context, c) {
+          final cols = c.maxWidth >= 760 ? 2 : 1;
+          const gap = 12.0;
+          final w = (c.maxWidth - (cols - 1) * gap) / cols;
+          return Wrap(
+            spacing: gap,
+            runSpacing: gap,
+            children: [
+              for (final cat in state.categories)
+                SizedBox(width: w, child: _CategoryCard(state: state, cat: cat, summary: s)),
+            ],
+          );
+        }),
+      ],
+    );
+  }
+}
+
+class _CategoryCard extends StatelessWidget {
+  final AppState state;
+  final Category cat;
+  final Summary summary;
+  const _CategoryCard({required this.state, required this.cat, required this.summary});
+
+  @override
+  Widget build(BuildContext context) {
+    final slice = summary.byCategory.where((x) => x.key == cat.id);
+    final uah = slice.isEmpty ? 0.0 : slice.first.uah;
+    final share = slice.isEmpty ? 0.0 : slice.first.share;
+    final count = state.positions.where((p) => p.categoryId == cat.id).length;
+    double? goalUah;
+    if (cat.goalAmount != null) {
+      goalUah = cat.goalCurrency == 'UAH' ? cat.goalAmount : state.rates?.toUah(cat.goalAmount!, cat.goalCurrency);
+    }
+    final color = colorFromHex(cat.color);
+    final progress = goalUah == null || goalUah <= 0 ? null : uah / goalUah;
+    return Panel(
+      onTap: () => openCategoryForm(context, state, existing: cat),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(color: color.withAlpha(context.isDark ? 60 : 30), borderRadius: BorderRadius.circular(10)),
+                child: Icon(Icons.label_rounded, color: color, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(cat.name, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w600, color: context.fg)),
+                    Text('$count поз. · ${fmtPct(share)} від усього', style: TextStyle(fontSize: 12, color: context.muted)),
                   ],
+                ),
+              ),
+              Text(fmtUah(uah), style: serif(20, color: context.fg)),
+            ],
+          ),
+          if (progress != null) ...[
+            const SizedBox(height: 14),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(5),
+              child: Stack(
+                children: [
+                  Container(height: 10, color: context.track),
+                  FractionallySizedBox(
+                    widthFactor: progress.clamp(0.0, 1.0),
+                    child: Container(height: 10, color: color),
+                  ),
                 ],
               ),
-              trailing: const Icon(Icons.edit_outlined),
-              onTap: () => openCategoryForm(context, state, existing: c),
-            );
-          }),
-          const Divider(height: 1, indent: 16, endIndent: 16),
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    progress >= 1 ? 'Ціль досягнуто 🎉' : 'Зібрано ${fmtPct(progress * 100)}',
+                    style: TextStyle(fontSize: 12.5, color: progress >= 1 ? Palette.good : context.fg),
+                  ),
+                ),
+                Text('ціль ${fmtMoney(cat.goalAmount, cat.goalCurrency)}', style: TextStyle(fontSize: 12.5, color: context.muted)),
+              ],
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

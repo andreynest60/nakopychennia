@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' hide Category, Summary;
 
 import '../state.dart';
+import '../ui.dart';
 import 'categories_screen.dart';
 import 'overview_screen.dart';
 import 'position_form.dart';
@@ -37,8 +38,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (s == AppLifecycleState.resumed && !state.loading) state.refresh();
   }
 
-  static const _titles = ['Огляд', 'Позиції', 'Категорії'];
-
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -70,7 +69,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 label: Text(tab == 1 ? 'Позиція' : 'Категорія'),
               );
         final appBar = AppBar(
-          title: Text(_titles[tab]),
+          toolbarHeight: 52,
+          title: Row(
+            children: [
+              Icon(Icons.savings_rounded, size: 20, color: Theme.of(context).colorScheme.primary),
+              const SizedBox(width: 8),
+              Text('Накопичення', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: context.muted)),
+            ],
+          ),
           actions: [
             IconButton(
               tooltip: 'Оновити',

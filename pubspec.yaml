@@ -16,6 +16,7 @@ dependencies:
   intl: any
   fl_chart: '>=0.68.0 <2.0.0'
   shared_preferences: '>=2.2.0 <3.0.0'
+  google_fonts: '>=6.2.0 <8.0.0'
 
 dev_dependencies:
   flutter_test:
