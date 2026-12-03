@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart' hide Category, Summary;
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 import 'calc.dart';
 import 'format.dart';
