@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Category, Summary;
 
 import '../state.dart';
 import 'categories_screen.dart';
