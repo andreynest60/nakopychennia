@@ -1,0 +1,72 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: bash ci/prepare.sh android
+      - run: flutter build apk --release
+      - run: cp build/app/outputs/flutter-apk/app-release.apk Nakopychennia.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: Nakopychennia.apk
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: bash ci/prepare.sh macos
+      - run: flutter build macos --release
+      - run: |
+          APP=$(ls -d build/macos/Build/Products/Release/*.app | head -1)
+          ditto -c -k --sequesterRsrc --keepParent "$APP" Nakopychennia-mac.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: Nakopychennia-mac.zip
+
+  release:
+    needs: [android, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Остання версія
+          body: |
+            Nakopychennia.apk — для Android.
+            Nakopychennia-mac.zip — для Mac (розпакуй, перший раз відкрий правим кліком → «Відкрити»).
+          files: |
+            out/Nakopychennia.apk
+            out/Nakopychennia-mac.zip
+          make_latest: true
