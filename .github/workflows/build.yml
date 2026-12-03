@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: build
+  group: build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -32,6 +32,15 @@ jobs:
         with:
           name: android
           path: Nakopychennia.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Остання версія
+          body: |
+            Nakopychennia.apk — для Android.
+            Nakopychennia-mac.zip — для Mac (розпакуй, перший раз відкрий правим кліком → «Відкрити»).
+          files: Nakopychennia.apk
+          make_latest: true
 
   macos:
     runs-on: macos-latest
@@ -50,15 +59,6 @@ jobs:
         with:
           name: macos
           path: Nakopychennia-mac.zip
-
-  release:
-    needs: [android, macos]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: out
-          merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
@@ -66,7 +66,5 @@ jobs:
           body: |
             Nakopychennia.apk — для Android.
             Nakopychennia-mac.zip — для Mac (розпакуй, перший раз відкрий правим кліком → «Відкрити»).
-          files: |
-            out/Nakopychennia.apk
-            out/Nakopychennia-mac.zip
+          files: Nakopychennia-mac.zip
           make_latest: true
