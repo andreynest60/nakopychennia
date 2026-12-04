@@ -16,11 +16,11 @@ class Palette {
   static const lightMuted = Color(0xFF6E6A62);
 
   // Темна тема.
-  static const darkBg = Color(0xFF141413);
-  static const darkPanel = Color(0xFF1E1E1C);
-  static const darkBorder = Color(0xFF2F2E2B);
-  static const darkFg = Color(0xFFECEAE4);
-  static const darkMuted = Color(0xFF9E9A91);
+  static const darkBg = Color(0xFF0D0D0D);
+  static const darkPanel = Color(0xFF1C1C1C);
+  static const darkBorder = Color(0xFF333333);
+  static const darkFg = Color(0xFFF2F2F2);
+  static const darkMuted = Color(0xFF9A9A9A);
 }
 
 extension AppColors on BuildContext {
@@ -30,7 +30,7 @@ extension AppColors on BuildContext {
   Color get border => isDark ? Palette.darkBorder : Palette.lightBorder;
   Color get fg => isDark ? Palette.darkFg : Palette.lightFg;
   Color get muted => isDark ? Palette.darkMuted : Palette.lightMuted;
-  Color get track => isDark ? const Color(0xFF2A2927) : const Color(0xFFEDE9E1);
+  Color get track => isDark ? const Color(0xFF262626) : const Color(0xFFEDE9E1);
 }
 
 ThemeData buildTheme(Brightness b) {
@@ -249,11 +249,11 @@ class KindIcon extends StatelessWidget {
 
 /// Кольори типів — однакові на всіх екранах.
 const kindColors = {
-  'card': Color(0xFF3B6FD8),
-  'cash': Color(0xFF2E8B57),
-  'deposit': Color(0xFFD9822B),
-  'ovdp': Color(0xFF8E5BD6),
-  'other': Color(0xFF5C6B7A),
+  'card': Color(0xFF4A86E8),
+  'cash': Color(0xFFD9703A),
+  'deposit': Color(0xFF4BA58A),
+  'ovdp': Color(0xFFC9963A),
+  'other': Color(0xFFD0588F),
 };
 
 Color kindColor(String k) => kindColors[k] ?? const Color(0xFF5C6B7A);
@@ -283,3 +283,13 @@ class PageBody extends StatelessWidget {
     return RefreshIndicator(onRefresh: onRefresh!, child: list);
   }
 }
+
+/// Кольори рядів, як на дашборді: перший — синій, далі помаранчевий, зелений…
+const seriesColors = [
+  Color(0xFF4A86E8),
+  Color(0xFFD9703A),
+  Color(0xFF4BA58A),
+  Color(0xFFC9963A),
+  Color(0xFFD0588F),
+  Color(0xFF8E6BD6),
+];
